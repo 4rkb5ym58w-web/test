@@ -51,10 +51,23 @@
         top: 157px;
         width: 1054px;
         height: 1567px;
-        overflow: hidden;
         transform: scale(1.02467);
         transform-origin: 0 0;
-        box-shadow: 0 0 80px rgba(0, 0, 0, 0.6);
+      }
+      .edge {
+        position: absolute;
+        left: 0;
+        width: 1054px;
+        height: 70px;
+        background-size: 1054px 70px;
+      }
+      #edge-top {
+        top: -70px;
+        background-image: url("assets/edge-top.jpg");
+      }
+      #edge-bottom {
+        top: 1567px;
+        background-image: url("assets/edge-bottom.jpg");
       }
       .layer {
         position: absolute;
@@ -175,6 +188,8 @@
       <div id="stage" class="clip" data-start="0" data-duration="10" data-track-index="1">
         <div id="cam">
           <div id="pwrap">
+            <div id="edge-top" class="edge"></div>
+            <div id="edge-bottom" class="edge"></div>
             <div id="poster" class="layer"></div>
             <div id="clouds" class="layer"></div>
             <div id="palm-ml" class="layer"></div>
@@ -225,20 +240,24 @@
       tl.fromTo("#fade", { opacity: 1 }, { opacity: 0, duration: 0.5, ease: "power1.out" }, 0);
       tl.fromTo("#bg-img", { scale: 1.1 }, { scale: 1.02, duration: 10, ease: "none" }, 0);
 
-      // camera: poster point (px, py) -> transform that centres it at zoom z
+      // camera: poster point (px, py) -> transform that centres it at zoom z,
+      // clamped so the frame never leaves the poster + its extended edges
       const S = 1080 / 1054;
+      const TOP = 157 - 70 * S;
+      const BOTTOM = 157 + 1637 * S;
       const focus = (px, py, z) => ({
         scale: z,
         x: gsap.utils.clamp(1080 - 1080 * z, 0, 540 - z * S * px),
-        y: gsap.utils.clamp(1920 - (157 + 1606) * z, -157 * z, 960 - z * (157 + S * py)),
+        y: gsap.utils.clamp(1920 - BOTTOM * z, -TOP * z, 960 - z * (157 + S * py)),
       });
-      const WIDE = focus(527, 783, 1);
+      // 1.11 fills the 9:16 frame while keeping the Snapcode and contact bar whole
+      const WIDE = focus(527, 783.5, 1.11);
       const ADV = focus(150, 1130, 1.7);
       const XADV = focus(470, 1090, 1.6);
       const MT07 = focus(850, 1110, 1.7);
 
       tl.set("#cam", WIDE, 0);
-      tl.to("#cam", { ...focus(527, 900, 1.04), duration: 2.4, ease: "sine.inOut" }, 0);
+      tl.to("#cam", { ...focus(527, 800, 1.125), duration: 2.4, ease: "sine.inOut" }, 0);
       tl.to("#cam", { ...ADV, duration: 0.55, ease: "power3.inOut" }, 2.4);
       tl.to("#cam", { y: ADV.y - 40, duration: 1.05, ease: "none" }, 2.95);
       tl.to("#cam", { ...XADV, duration: 0.45, ease: "power3.inOut" }, 4.0);
@@ -246,7 +265,7 @@
       tl.to("#cam", { ...MT07, duration: 0.45, ease: "power3.inOut" }, 5.6);
       tl.to("#cam", { y: MT07.y - 40, duration: 1.15, ease: "none" }, 6.05);
       tl.to("#cam", { ...WIDE, duration: 0.6, ease: "power3.inOut" }, 7.2);
-      tl.to("#cam", { ...focus(527, 900, 1.05), duration: 2.2, ease: "sine.out" }, 7.8);
+      tl.to("#cam", { ...focus(527, 800, 1.125), duration: 2.2, ease: "sine.out" }, 7.8);
       // whip blur on each move
       [2.4, 4.0, 5.6, 7.2].forEach((t) => {
         tl.to("#cam", { filter: "blur(6px)", duration: 0.18, ease: "power1.in" }, t + 0.04);
