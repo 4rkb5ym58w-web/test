@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Sabai Sabike — pub Snapchat pro</title>
+    <script src="vendor/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Barlow Condensed";
+        font-weight: 600;
+        font-style: normal;
+        src: url("assets/fonts/barlow-condensed-latin-600-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Barlow Condensed";
+        font-weight: 700;
+        font-style: normal;
+        src: url("assets/fonts/barlow-condensed-latin-700-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Barlow Condensed";
+        font-weight: 800;
+        font-style: italic;
+        src: url("assets/fonts/barlow-condensed-latin-800-italic.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Barlow Condensed";
+        font-weight: 900;
+        font-style: italic;
+        src: url("assets/fonts/barlow-condensed-latin-900-italic.woff2") format("woff2");
+      }
+      :root {
+        --sun: #ffb04a;
+        --sun-deep: #ff7a2f;
+        --night: #0a0e1c;
+        --ink: #ffffff;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #000;
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #000;
+        font-family: "Barlow Condensed", sans-serif;
+        color: var(--ink);
+      }
+      .clip {
+        position: absolute;
+        inset: 0;
+      }
+
+      /* ---------- far layer: the poster's sunset, out of focus ---------- */
+      #bg-wrap {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+      }
+      #bg-img {
+        position: absolute;
+        left: -1052px;
+        top: -987px;
+        width: 2600px;
+        height: 3865px;
+        background: url("assets/affiche.jpg") 0 0 / 2600px 3865px no-repeat;
+        filter: blur(26px) saturate(1.25) brightness(0.9);
+      }
+      #sun {
+        position: absolute;
+        left: 600px;
+        top: 1050px;
+        width: 1100px;
+        height: 1100px;
+        margin: -550px 0 0 -550px;
+        background: radial-gradient(circle, rgba(255, 228, 170, 0.9) 0%, rgba(255, 150, 60, 0.35) 18%, rgba(255, 120, 40, 0) 55%);
+        mix-blend-mode: screen;
+      }
+      #rays {
+        position: absolute;
+        left: 600px;
+        top: 1050px;
+        width: 2400px;
+        height: 2400px;
+        margin: -1200px 0 0 -1200px;
+        background: repeating-conic-gradient(from 0deg, rgba(255, 205, 140, 0.5) 0deg 3deg, rgba(255, 205, 140, 0) 3deg 13deg);
+        -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.45) 22%, transparent 50%);
+        mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.45) 22%, transparent 50%);
+        mix-blend-mode: screen;
+        filter: blur(8px);
+        opacity: 0.25;
+      }
+      /* top + bottom grade keeps live text readable */
+      #grade {
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(180deg, rgba(6, 10, 26, 0.72) 0%, rgba(6, 10, 26, 0.2) 34%, rgba(6, 10, 26, 0) 50%),
+          linear-gradient(0deg, rgba(5, 7, 16, 0.95) 0%, rgba(5, 7, 16, 0.75) 20%, rgba(5, 7, 16, 0.25) 34%, rgba(5, 7, 16, 0) 44%);
+      }
+
+      /* ---------- bikes ---------- */
+      .bike {
+        position: absolute;
+        transform-origin: 0 0;
+      }
+      .bike img {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .drl {
+        position: absolute;
+        width: 150px;
+        height: 100px;
+        margin: -50px 0 0 -75px;
+        border-radius: 50%;
+        background: radial-gradient(ellipse, rgba(235, 245, 255, 0.95) 0%, rgba(170, 210, 255, 0.35) 38%, rgba(170, 210, 255, 0) 70%);
+        mix-blend-mode: screen;
+        opacity: 0;
+      }
+      /* anamorphic streak: the cinema-lens flare on each headlight */
+      .drl::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 520px;
+        height: 5px;
+        margin: -2.5px 0 0 -260px;
+        background: linear-gradient(90deg, rgba(150, 200, 255, 0), rgba(200, 228, 255, 0.85) 50%, rgba(150, 200, 255, 0));
+        filter: blur(1.5px);
+      }
+      .ground {
+        position: absolute;
+        height: 90px;
+        border-radius: 50%;
+        background: radial-gradient(ellipse, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0) 70%);
+      }
+      /* the trio, laid out as on the poster (group space = poster px x 1.75) */
+      .trio {
+        position: absolute;
+        left: 0;
+        width: 1846px;
+        height: 1075px;
+        transform-origin: 0 0;
+      }
+
+      /* ---------- type ---------- */
+      .kicker {
+        font-weight: 600;
+        font-size: 34px;
+        letter-spacing: 0.34em;
+        color: var(--sun);
+      }
+      .title-mask {
+        overflow: hidden;
+        padding: 0 24px 8px 0;
+      }
+      .title {
+        display: block;
+        font-weight: 900;
+        font-style: italic;
+        font-size: 210px;
+        line-height: 0.86;
+        letter-spacing: -0.01em;
+        text-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+      }
+      .tag {
+        display: inline-block;
+        margin-top: 18px;
+        padding: 10px 22px 8px;
+        border: 3px solid rgba(255, 255, 255, 0.9);
+        font-weight: 700;
+        font-size: 32px;
+        letter-spacing: 0.24em;
+      }
+      .txt {
+        position: absolute;
+        top: 300px;
+      }
+      .txt.left {
+        left: 70px;
+      }
+      .txt.right {
+        right: 70px;
+        text-align: right;
+      }
+      .txt.right .title-mask {
+        padding: 0 0 8px 24px;
+      }
+      .ghost {
+        position: absolute;
+        top: 520px;
+        font-weight: 900;
+        font-style: italic;
+        font-size: 760px;
+        line-height: 1;
+        color: rgba(255, 255, 255, 0.03);
+        -webkit-text-stroke: 3px rgba(255, 255, 255, 0.22);
+      }
+
+      /* hook */
+      #h-logo {
+        position: absolute;
+        left: 172px;
+        top: 250px;
+        width: 736px;
+        height: 414px;
+      }
+      #h-kicker {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 700px;
+        text-align: center;
+        font-size: 38px;
+      }
+
+      /* CTA */
+      #c-logo {
+        position: absolute;
+        left: 245px;
+        top: 160px;
+        width: 590px;
+        height: 332px;
+      }
+      #c-head {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 520px;
+        text-align: center;
+        font-weight: 900;
+        font-style: italic;
+        font-size: 100px;
+        line-height: 1;
+        text-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+      }
+      #c-head b {
+        color: var(--sun);
+        font-weight: 900;
+      }
+      #c-head span {
+        display: inline-block;
+      }
+      .pill {
+        position: absolute;
+        left: 110px;
+        width: 860px;
+        height: 118px;
+        border-radius: 59px;
+        background: rgba(8, 12, 26, 0.82);
+        border: 2px solid rgba(255, 255, 255, 0.16);
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+        display: flex;
+        align-items: center;
+        gap: 26px;
+        padding: 0 34px 0 18px;
+        overflow: hidden;
+      }
+      .pill img {
+        width: 84px;
+        height: 84px;
+        flex: none;
+      }
+      .pill .lbl {
+        font-weight: 600;
+        font-size: 26px;
+        letter-spacing: 0.22em;
+        color: var(--sun);
+      }
+      .pill .val {
+        font-weight: 800;
+        font-style: italic;
+        font-size: 56px;
+        line-height: 1;
+      }
+      .pill .shine {
+        position: absolute;
+        top: -20%;
+        left: -30%;
+        width: 18%;
+        height: 140%;
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0));
+        transform: skewX(-20deg);
+      }
+      #p-wa {
+        top: 1390px;
+      }
+      #p-sc {
+        top: 1530px;
+      }
+      #flash {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 50% 55%, rgba(255, 240, 210, 0.9) 0%, rgba(255, 180, 90, 0.35) 40%, rgba(255, 140, 60, 0) 75%);
+        opacity: 0;
+        mix-blend-mode: screen;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="10"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div id="bg" class="clip" data-start="0" data-duration="10" data-track-index="0">
+        <div id="bg-wrap">
+          <div id="bg-img"></div>
+          <div id="rays"></div>
+          <div id="sun"></div>
+        </div>
+        <div id="grade"></div>
+      </div>
+
+      <!-- ===== A: lights on in the dark (0 – 1.95s) ===== -->
+      <section id="s-hook" class="clip" data-start="0" data-duration="1.95" data-track-index="1">
+        <div id="h-trio" class="trio" style="top: 948px">
+          <div class="ground" style="left: 60px; top: 1010px; width: 1700px"></div>
+          <div class="bike" style="left: 0px; top: 277px; width: 456px; height: 770px">
+            <img src="assets/adv160.png" alt="" />
+            <i class="drl d-adv" style="left: 245px; top: 201px"></i><i class="drl d-adv" style="left: 406px; top: 250px"></i>
+          </div>
+          <div class="bike" style="left: 1132px; top: 159px; width: 691px; height: 913px">
+            <img src="assets/mt07.png" alt="" />
+            <i class="drl d-mt" style="left: 506px; top: 284px"></i>
+          </div>
+          <div class="bike" style="left: 482px; top: 22px; width: 652px; height: 1032px">
+            <img src="assets/xadv750.png" alt="" />
+            <i class="drl d-xadv" style="left: 385px; top: 330px"></i><i class="drl d-xadv" style="left: 578px; top: 361px"></i>
+          </div>
+        </div>
+        <img id="h-logo" src="assets/logo.png" alt="Sabai Sabike Phuket" />
+        <div id="h-kicker" class="kicker">LOCATION 2 ROUES · PATONG</div>
+      </section>
+
+      <!-- ===== B1: Honda ADV 160 (1.8 – 3.55s) ===== -->
+      <section id="s-adv" class="clip" data-start="1.8" data-duration="1.75" data-track-index="2">
+        <div class="ghost" data-layout-ignore aria-hidden="true" style="right: 30px">01</div>
+        <div class="ground" style="left: 0px; top: 1500px; width: 640px"></div>
+        <div class="bike" style="left: -20px; top: 559px; width: 456px; height: 770px; transform: scale(1.3)">
+          <img src="assets/adv160.png" alt="Honda ADV 160" />
+          <i class="drl" style="left: 245px; top: 201px"></i><i class="drl" style="left: 406px; top: 250px"></i>
+        </div>
+        <div class="txt right">
+          <div class="kicker">HONDA</div>
+          <div class="title-mask"><span class="title">ADV 160</span></div>
+          <div class="tag">SCOOTER</div>
+        </div>
+      </section>
+
+      <!-- ===== B2: Honda X-ADV 750 (3.4 – 5.15s) ===== -->
+      <section id="s-xadv" class="clip" data-start="3.4" data-duration="1.75" data-track-index="3">
+        <div class="ghost" data-layout-ignore aria-hidden="true" style="left: -30px">02</div>
+        <div class="ground" style="left: 330px; top: 1500px; width: 720px"></div>
+        <div class="bike" style="left: 355px; top: 476px; width: 652px; height: 1032px; transform: scale(1.05)">
+          <img src="assets/xadv750.png" alt="Honda X-ADV 750" />
+          <i class="drl" style="left: 385px; top: 330px"></i><i class="drl" style="left: 578px; top: 361px"></i>
+        </div>
+        <div class="txt left">
+          <div class="kicker">HONDA</div>
+          <div class="title-mask"><span class="title">X-ADV 750</span></div>
+          <div class="tag">MAXI-SCOOTER</div>
+        </div>
+      </section>
+
+      <!-- ===== B3: Yamaha MT-07 (5.0 – 6.75s) ===== -->
+      <section id="s-mt" class="clip" data-start="5.0" data-duration="1.75" data-track-index="4">
+        <div class="ghost" data-layout-ignore aria-hidden="true" style="left: -30px">03</div>
+        <div class="ground" style="left: 290px; top: 1500px; width: 790px"></div>
+        <div class="bike" style="left: 300px; top: 464px; width: 691px; height: 913px; transform: scale(1.2)">
+          <img src="assets/mt07.png" alt="Yamaha MT-07" />
+          <i class="drl" style="left: 506px; top: 284px"></i>
+        </div>
+        <div class="txt left">
+          <div class="kicker">YAMAHA</div>
+          <div class="title-mask"><span class="title">MT-07</span></div>
+          <div class="tag">ROADSTER</div>
+        </div>
+      </section>
+
+      <!-- ===== C: book it (6.6 – 10s) ===== -->
+      <section id="s-cta" class="clip" data-start="6.6" data-duration="3.4" data-track-index="5">
+        <img id="c-logo" src="assets/logo.png" alt="Sabai Sabike Phuket" />
+        <div id="c-head"><span>RÉSERVE</span> <span>TON</span> <span><b>2 ROUES</b></span></div>
+        <div id="c-trio" class="trio" style="top: 700px">
+          <div class="ground" style="left: 60px; top: 1010px; width: 1700px"></div>
+          <div class="bike" style="left: 0px; top: 277px; width: 456px; height: 770px">
+            <img src="assets/adv160.png" alt="" />
+            <i class="drl c-drl" style="left: 245px; top: 201px"></i><i class="drl c-drl" style="left: 406px; top: 250px"></i>
+          </div>
+          <div class="bike" style="left: 1132px; top: 159px; width: 691px; height: 913px">
+            <img src="assets/mt07.png" alt="" />
+            <i class="drl c-drl" style="left: 506px; top: 284px"></i>
+          </div>
+          <div class="bike" style="left: 482px; top: 22px; width: 652px; height: 1032px">
+            <img src="assets/xadv750.png" alt="" />
+            <i class="drl c-drl" style="left: 385px; top: 330px"></i><i class="drl c-drl" style="left: 578px; top: 361px"></i>
+          </div>
+        </div>
+        <div id="p-wa" class="pill">
+          <img src="assets/icon-whatsapp.png" alt="" />
+          <div><div class="lbl">WHATSAPP</div><div class="val">+33 6 03 63 65 38</div></div>
+          <i class="shine"></i>
+        </div>
+        <div id="p-sc" class="pill">
+          <img src="assets/icon-snapchat.png" alt="" />
+          <div><div class="lbl">SNAPCHAT</div><div class="val">nonophuket</div></div>
+          <i class="shine"></i>
+        </div>
+      </section>
+
+      <div id="fx" class="clip" data-start="0" data-duration="10" data-track-index="6">
+        <div id="flash"></div>
+      </div>
+
+      <audio id="sfx" src="assets/sfx.wav" data-start="0" data-duration="10" data-track-index="7" data-volume="0.9"></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const TRIO = 1080 / 1846;
+
+      /* ---------- far layer ---------- */
+      tl.fromTo("#bg-img", { x: 40, scale: 1.04 }, { x: -60, scale: 1.0, duration: 10, ease: "none" }, 0);
+      tl.fromTo("#sun", { opacity: 0.4, scale: 0.9 }, { opacity: 0.8, scale: 1.12, duration: 2.5, ease: "sine.inOut", yoyo: true, repeat: 3 }, 0);
+      tl.fromTo("#rays", { rotation: -5 }, { rotation: 9, duration: 10, ease: "none" }, 0);
+
+      /* ---------- A: hook ---------- */
+      tl.set("#h-trio", { scale: TRIO }, 0);
+      tl.set("#h-trio img", { filter: "brightness(0.04)" }, 0);
+      tl.to("#h-trio", { scale: TRIO * 1.05, x: -27, duration: 1.75, ease: "none" }, 0);
+      // headlights ignite one bike after the other
+      [[".d-adv", 0.3], [".d-xadv", 0.5], [".d-mt", 0.7]].forEach(([sel, t]) => {
+        tl.to(sel, { opacity: 1, duration: 0.05, ease: "none" }, t);
+        tl.to(sel, { opacity: 0.2, duration: 0.05, ease: "none" }, t + 0.07);
+        tl.to(sel, { opacity: 1, scale: 1.3, duration: 0.08, ease: "none" }, t + 0.13);
+        tl.to(sel, { opacity: 0.85, scale: 1, duration: 0.35, ease: "power2.out" }, t + 0.21);
+      });
+      // light comes up on the scene
+      tl.to("#bg-wrap", { opacity: 1, duration: 0.7, ease: "power2.inOut" }, 0.85);
+      tl.to("#h-trio img", { filter: "brightness(1)", duration: 0.6, ease: "power2.inOut" }, 0.85);
+      tl.fromTo("#h-logo", { opacity: 0, scale: 1.25, filter: "blur(14px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.45, ease: "power3.out" }, 1.05);
+      tl.fromTo("#h-kicker", { opacity: 0, scaleX: 1.25 }, { opacity: 1, scaleX: 1, duration: 0.5, ease: "power3.out" }, 1.25);
+      // exit: rush into the first bike
+      tl.to("#h-trio", { scale: TRIO * 1.6, x: 0, y: 160, opacity: 0, filter: "blur(10px)", duration: 0.3, ease: "power2.in" }, 1.75);
+      tl.to("#h-logo, #h-kicker", { y: -80, opacity: 0, duration: 0.25, ease: "power2.in" }, 1.72);
+
+      /* ---------- B: one bike per scene ---------- */
+      const bikeScene = (id, t, dir, baseScale) => {
+        const s = `#${id}`;
+        const bike = `${s} .bike`;
+        // enter: bike slides in with motion blur, parallax ghost number + far layer
+        tl.fromTo(bike, { x: 620 * dir, scale: baseScale * 0.94, filter: "blur(12px)" }, { x: 0, scale: baseScale, filter: "blur(0px)", duration: 0.5, ease: "power3.out" }, t);
+        tl.to(bike, { x: -40 * dir, scale: baseScale * 1.03, duration: 1.0, ease: "none" }, t + 0.5);
+        tl.fromTo(`${s} .ghost`, { x: 260 * dir, opacity: 0 }, { x: -60 * dir, opacity: 1, duration: 1.45, ease: "power1.out" }, t);
+        tl.fromTo(`${s} .ground`, { opacity: 0 }, { opacity: 1, duration: 0.4 }, t + 0.15);
+        // headlight flash on arrival
+        tl.to(`${s} .drl`, { opacity: 1, scale: 1.5, duration: 0.06, ease: "none" }, t + 0.42);
+        tl.to(`${s} .drl`, { opacity: 0.35, scale: 1, duration: 0.1, ease: "none" }, t + 0.5);
+        tl.to(`${s} .drl`, { opacity: 1, scale: 1.5, duration: 0.06, ease: "none" }, t + 0.62);
+        tl.to(`${s} .drl`, { opacity: 0.8, scale: 1, duration: 0.45, ease: "power2.out" }, t + 0.7);
+        // type
+        tl.fromTo(`${s} .kicker`, { x: -40 * dir, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, ease: "power3.out" }, t + 0.3);
+        tl.fromTo(`${s} .title`, { yPercent: 105 }, { yPercent: 0, duration: 0.45, ease: "power4.out" }, t + 0.38);
+        tl.fromTo(`${s} .tag`, { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(2.4)" }, t + 0.6);
+        // exit: whip out to the left (one direction of travel across the fleet)
+        tl.to(bike, { x: -900, filter: "blur(14px)", duration: 0.28, ease: "power3.in" }, t + 1.5);
+        tl.to(`${s} .txt`, { y: -60, opacity: 0, duration: 0.22, ease: "power2.in" }, t + 1.5);
+        tl.to(`${s} .ghost, ${s} .ground`, { opacity: 0, duration: 0.22 }, t + 1.5);
+      };
+      bikeScene("s-adv", 1.8, 1, 1.3);
+      bikeScene("s-xadv", 3.4, 1, 1.05);
+      bikeScene("s-mt", 5.0, 1, 1.2);
+
+      /* ---------- C: call to action ---------- */
+      const C = 6.6;
+      tl.set("#c-trio", { scale: TRIO }, 0);
+      tl.fromTo("#c-trio .bike", { y: 260, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power3.out", stagger: 0.08 }, C + 0.1);
+      tl.fromTo("#c-trio .ground", { opacity: 0 }, { opacity: 1, duration: 0.5 }, C + 0.3);
+      tl.to("#c-trio", { scale: TRIO * 1.03, x: -16, duration: 3.2, ease: "sine.out" }, C + 0.2);
+      tl.fromTo("#c-logo", { opacity: 0, y: -40 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, C + 0.15);
+      tl.fromTo("#c-head span", { y: 80, opacity: 0, scale: 0.7 }, { y: 0, opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2)", stagger: 0.09 }, C + 0.3);
+      tl.fromTo("#p-wa", { x: -1100 }, { x: 0, duration: 0.5, ease: "power4.out" }, C + 0.85);
+      tl.fromTo("#p-sc", { x: 1100 }, { x: 0, duration: 0.5, ease: "power4.out" }, C + 1.0);
+      tl.to(".c-drl", { opacity: 0.85, duration: 0.3 }, C + 0.6);
+      // final "appel de phares" + shine on the contact pills
+      tl.to(".c-drl", { opacity: 1, scale: 1.6, duration: 0.06, ease: "none" }, 8.4);
+      tl.to(".c-drl", { opacity: 0.35, scale: 1, duration: 0.1, ease: "none" }, 8.48);
+      tl.to(".c-drl", { opacity: 1, scale: 1.6, duration: 0.06, ease: "none" }, 8.62);
+      tl.to(".c-drl", { opacity: 0.85, scale: 1, duration: 0.5, ease: "power2.out" }, 8.7);
+      tl.fromTo("#p-wa .shine", { xPercent: 0 }, { xPercent: 900, duration: 0.9, ease: "power2.inOut" }, 8.45);
+      tl.fromTo("#p-sc .shine", { xPercent: 0 }, { xPercent: 900, duration: 0.9, ease: "power2.inOut" }, 8.6);
+      tl.to("#p-wa", { scale: 1.04, duration: 0.35, ease: "sine.inOut", yoyo: true, repeat: 1 }, 9.15);
+
+      /* ---------- light hits on the cuts ---------- */
+      [[1.0, 0.55], [1.92, 0.45], [3.52, 0.4], [5.12, 0.4], [6.72, 0.5]].forEach(([t, o]) => {
+        tl.to("#flash", { opacity: o, duration: 0.06, ease: "none" }, t);
+        tl.to("#flash", { opacity: 0, duration: 0.4, ease: "power2.out" }, t + 0.06);
+      });
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
