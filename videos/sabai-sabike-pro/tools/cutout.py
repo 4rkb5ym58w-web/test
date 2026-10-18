@@ -1,12 +1,17 @@
-"""Cut the three bikes out of the poster crops (assets/src/*.png -> assets/*.png) with rembg."""
+"""Cut the three bikes out of the poster (assets/affiche.jpg -> assets/*.png) with rembg."""
 import sys
 from PIL import Image
 from rembg import new_session, remove
 
 model = sys.argv[1] if len(sys.argv) > 1 else "isnet-general-use"
 session = new_session(model)
-for k in ("adv160", "xadv750", "mt07"):
-    im = Image.open(f"/tmp/sabai-src/{k}.png").convert("RGB")
+poster = Image.open("assets/affiche.jpg").convert("RGB")
+fx, fy = poster.width / 1054, poster.height / 1567
+# bike boxes in 1054x1567 poster space, above the badges
+BOXES = {"adv160": (0, 850, 300, 1335), "xadv750": (275, 740, 680, 1340), "mt07": (640, 815, 1054, 1350)}
+for k, (a, b, c, d) in BOXES.items():
+    im = poster.crop((round(a * fx), round(b * fy), round(c * fx), round(d * fy)))
+    im = im.resize((im.width * 2, im.height * 2), Image.LANCZOS)
     out = remove(im, session=session, alpha_matting=True, alpha_matting_foreground_threshold=235,
                  alpha_matting_background_threshold=20, alpha_matting_erode_size=6)
     out.save(f"assets/{k}.png")

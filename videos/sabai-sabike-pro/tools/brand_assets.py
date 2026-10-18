@@ -7,7 +7,6 @@ box = lambda a, b, c, d: (round(a * fx), round(b * fy), round(c * fx), round(d *
 
 logo = im.crop(box(335, 14, 755, 262))
 logo = logo.resize((logo.width * 2, logo.height * 2), Image.LANCZOS)
-logo.save("assets/src/logo.png")
 # blue-sky chroma key: the logo is white / grey / black / orange on blue
 import numpy as np
 a = np.asarray(logo).astype(float)
