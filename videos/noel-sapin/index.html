@@ -49,30 +49,46 @@
         position: absolute;
         inset: 0;
       }
-      video.clip {
-        width: 1080px;
-        height: 1920px;
-        object-fit: cover;
+      /* the cut-out tree (720x1000 source, alpha) */
+      video.tree {
+        inset: auto;
+        left: 108px;
+        top: 610px;
+        width: 864px;
+        height: 1200px;
+      }
+
+      /* Christmas night backdrop behind the tree */
+      #backdrop {
+        background:
+          radial-gradient(ellipse 90% 55% at 50% 62%, #27406a 0%, #142540 45%, #0a1424 100%);
+      }
+      .bokeh {
+        position: absolute;
+        left: 0;
+        top: 0;
+        border-radius: 50%;
+      }
+      #floor {
+        position: absolute;
+        left: 90px;
+        top: 1660px;
+        width: 900px;
+        height: 230px;
+        border-radius: 50%;
+        background: radial-gradient(ellipse at 50% 40%, rgba(255, 214, 140, 0.55) 0%, rgba(255, 190, 100, 0.18) 45%, rgba(255, 190, 100, 0) 70%);
+      }
+      #halo {
+        position: absolute;
+        left: 40px;
+        top: 760px;
+        width: 1000px;
+        height: 1000px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 196, 92, 0.42) 0%, rgba(255, 170, 70, 0.14) 40%, rgba(255, 170, 70, 0) 66%);
       }
 
       /* light & atmosphere over the footage */
-      #shade {
-        position: absolute;
-        inset: 0;
-        background:
-          linear-gradient(180deg, rgba(10, 18, 32, 0.82) 0%, rgba(10, 18, 32, 0.45) 22%, rgba(10, 18, 32, 0) 38%),
-          linear-gradient(0deg, rgba(10, 18, 32, 0.55) 0%, rgba(10, 18, 32, 0) 22%),
-          radial-gradient(ellipse 80% 60% at 50% 55%, rgba(0, 0, 0, 0) 55%, rgba(5, 10, 20, 0.5) 100%);
-      }
-      #glow {
-        position: absolute;
-        left: 140px;
-        top: 620px;
-        width: 800px;
-        height: 800px;
-        border-radius: 50%;
-        background: radial-gradient(circle, rgba(255, 196, 92, 0.3) 0%, rgba(255, 196, 92, 0) 65%);
-      }
 
       /* gold frame */
       #frame {
@@ -179,13 +195,18 @@
       data-width="1080"
       data-height="1920"
     >
-      <!-- footage: the clip plays twice, the cut is hidden under a golden flash -->
-      <video id="tree-a" class="clip" src="assets/sapin.mp4" muted playsinline data-start="0" data-duration="4.87" data-media-start="0" data-track-index="0"></video>
-      <video id="tree-b" class="clip" src="assets/sapin.mp4" muted playsinline data-start="4.87" data-duration="4.83" data-media-start="0" data-track-index="1"></video>
+      <!-- new background: night sky, golden bokeh, glow and a lit floor under the tree -->
+      <div id="backdrop" class="clip" data-start="0" data-duration="9.7" data-track-index="0">
+        <div id="bokeh"></div>
+        <div id="halo"></div>
+        <div id="floor"></div>
+      </div>
+
+      <!-- the tree cut out of the kitchen (tools/key_tree.py); plays twice, the cut hides under a golden flash -->
+      <video id="tree-a" class="clip tree" src="assets/sapin-detoure.webm" muted playsinline data-start="0" data-duration="4.87" data-media-start="0" data-track-index="1"></video>
+      <video id="tree-b" class="clip tree" src="assets/sapin-detoure.webm" muted playsinline data-start="4.87" data-duration="4.83" data-media-start="0" data-track-index="1"></video>
 
       <div id="fx" class="clip" data-start="0" data-duration="9.7" data-track-index="2">
-        <div id="glow"></div>
-        <div id="shade"></div>
         <div id="snow"></div>
         <svg id="frame" viewBox="0 0 1080 1920">
           <rect id="frame-rect" x="44" y="44" width="992" height="1832" rx="36" fill="none" stroke="#f7d88a" stroke-width="5" />
@@ -272,7 +293,25 @@
         tl.to(clock, { t: DUR, duration: DUR, ease: "none", onUpdate: placeSnow }, 0);
 
         /* ---------- atmosphere ---------- */
-        tl.fromTo("#glow", { scale: 0.9, opacity: 0.7 }, { scale: 1.12, opacity: 1, duration: 2.4, ease: "sine.inOut", yoyo: true, repeat: 3 }, 0);
+        tl.fromTo("#halo", { scale: 0.9, opacity: 0.75 }, { scale: 1.1, opacity: 1, duration: 2.4, ease: "sine.inOut", yoyo: true, repeat: 3 }, 0);
+        tl.fromTo("#floor", { scaleX: 0.92, opacity: 0.8 }, { scaleX: 1.05, opacity: 1, duration: 2.4, ease: "sine.inOut", yoyo: true, repeat: 3 }, 0);
+
+        // golden bokeh lights drifting slowly upward
+        const bokeh = document.getElementById("bokeh");
+        const tints = ["255,206,120", "255,180,90", "255,236,190", "240,150,80"];
+        for (let i = 0; i < 26; i++) {
+          const size = 40 + rand() * 150;
+          const el = document.createElement("div");
+          el.className = "bokeh";
+          const c = tints[Math.floor(rand() * tints.length)];
+          el.style.width = el.style.height = size + "px";
+          el.style.background = `radial-gradient(circle, rgba(${c},0.55) 0%, rgba(${c},0.22) 55%, rgba(${c},0) 72%)`;
+          bokeh.appendChild(el);
+          const x = rand() * (W - size);
+          const y = 200 + rand() * (H - 400);
+          const drift = 60 + rand() * 120;
+          tl.fromTo(el, { x, y, opacity: 0.35 + rand() * 0.4 }, { y: y - drift, opacity: 0.9, duration: DUR, ease: "sine.inOut" }, 0);
+        }
 
         /* ---------- gold frame draws on ---------- */
         const r1 = document.getElementById("frame-rect");
